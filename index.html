@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pulse Chat</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #111318);
+      --sec-bg: var(--tg-theme-secondary-bg-color, #1c1f26);
+      --text: var(--tg-theme-text-color, #f3f4f6);
+      --hint: var(--tg-theme-hint-color, #9ca3af);
+      --accent: var(--tg-theme-button-color, #3b82f6);
+      --accent-text: var(--tg-theme-button-text-color, #ffffff);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    html, body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* ЭКРАН ЗАГРУЗКИ (SPLASH SCREEN) */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 42%, #071e3d 0%, #030b17 70%, #02060d 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    #splashScreen.hide {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+    .splash-icon-box {
+      width: 124px;
+      height: 124px;
+      border-radius: 30px;
+      background: linear-gradient(145deg, rgba(14, 48, 92, 0.65), rgba(4, 15, 32, 0.9));
+      border: 1.5px solid rgba(56, 189, 248, 0.28);
+      box-shadow:
+        0 0 38px rgba(14, 165, 233, 0.35),
+        inset 0 0 22px rgba(56, 189, 248, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: iconPop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .splash-svg {
+      width: 88px;
+      height: 88px;
+      overflow: visible;
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.85));
+    }
+    .pulse-wave {
+      stroke-dasharray: 220;
+      stroke-dashoffset: 220;
+      animation: drawPulse 1.15s cubic-bezier(0.4, 0, 0.2, 1) 0.15s forwards;
+    }
+    .bubble-outline {
+      stroke-dasharray: 260;
+      stroke-dashoffset: 260;
+      animation: drawBubble 0.9s ease-out forwards;
+    }
+    .splash-title {
+      margin-top: 22px;
+      font-size: 28px;
+      letter-spacing: -0.4px;
+      color: #ffffff;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fadeUpText 0.55s ease 0.35s forwards;
+      text-shadow: 0 2px 16px rgba(56, 189, 248, 0.35);
+    }
+    .splash-title b { font-weight: 800; }
+    .splash-title span { font-weight: 300; color: #e0f2fe; }
+    .splash-loader {
+      margin-top: 18px;
+      width: 110px;
+      height: 3px;
+      border-radius: 3px;
+      background: rgba(56, 189, 248, 0.15);
+      overflow: hidden;
+      opacity: 0;
+      animation: fadeUpText 0.4s ease 0.5s forwards;
+    }
+    .splash-loader-bar {
+      width: 45%;
+      height: 100%;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #0284c7, #38bdf8, #bae6fd);
+      box-shadow: 0 0 10px #38bdf8;
+      animation: loadingSlide 1.1s infinite ease-in-out;
+    }
+
+    @keyframes iconPop {
+      0% { opacity: 0; transform: scale(0.82); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes drawBubble {
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes drawPulse {
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes fadeUpText {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes loadingSlide {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(250%); }
+    }
+
+    header { flex-shrink: 0; padding: 12px 16px; background: var(--sec-bg); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    header h1 { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .pulse-dot { width: 10px; height: 10px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    main { flex: 1; overflow-y: auto; padding: 14px; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .section-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--hint); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .card { background: var(--sec-bg); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+    .contact-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; transition: 0.15s; border: 1px solid rgba(255,255,255,0.05); }
+    .contact-item:hover { border-color: var(--accent); }
+    .contact-item:active { transform: scale(0.98); }
+    .contact-actions { display: flex; align-items: center; gap: 8px; }
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px; text-transform: uppercase; }
+    .badge-ds { background: #5865F2; color: #fff; }
+    .badge-vk { background: #0077FF; color: #fff; }
+    .badge-tg { background: #26A5E4; color: #fff; }
+    .badge-max { background: #8B5CF6; color: #fff; }
+    .btn-mini { width: auto; margin: 0; padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-del { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+    input, select, button { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: var(--bg); color: var(--text); font-size: 14px; margin-top: 8px; }
+    button { background: var(--accent); color: var(--accent-text); font-weight: 600; border: none; cursor: pointer; }
+    button.secondary { background: rgba(255,255,255,0.08); color: var(--text); }
+    nav { flex-shrink: 0; display: flex; background: var(--sec-bg); border-top: 1px solid rgba(255,255,255,0.08); padding-bottom: env(safe-area-inset-bottom, 0px); }
+    nav button { flex: 1; background: transparent; color: var(--hint); margin: 0; border-radius: 0; padding: 12px 0; font-size: 13px; }
+    nav button.active { color: var(--accent); font-weight: 700; }
+
+    /* ЧАТ И ПУЗЫРИ СООБЩЕНИЙ */
+    #chatModal { position: fixed; inset: 0; background: var(--bg); display: none; flex-direction: column; z-index: 20; }
+    #chatMessages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .msg-bubble {
+      padding: 9px 12px;
+      border-radius: 14px;
+      max-width: 82%;
+      font-size: 14px;
+      line-height: 1.4;
+      word-break: break-word;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .msg-mine {
+      background: var(--accent);
+      color: var(--accent-text);
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+    .msg-peer {
+      background: var(--sec-bg);
+      color: var(--text);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .msg-sender { font-size: 11px; font-weight: 700; opacity: 0.75; }
+    .msg-img { max-width: 100%; max-height: 220px; border-radius: 10px; margin-top: 2px; object-fit: cover; cursor: pointer; }
+    .msg-file-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.2);
+      color: inherit;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .msg-meta {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      opacity: 0.75;
+      margin-top: 2px;
+    }
+    .tick-delivered { color: #a7f3d0; font-weight: 700; }
+    .tick-failed { color: #fca5a5; font-weight: 700; }
+
+    #filePreviewBar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: var(--sec-bg);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 13px;
+      color: var(--hint);
+    }
+    .chat-bar { flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 10px; background: var(--sec-bg); padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+    .chat-bar input[type="text"] { margin: 0; flex: 1; }
+    .chat-bar button { margin: 0; width: auto; padding: 11px 14px; }
+    .btn-attach { background: rgba(255,255,255,0.08); color: var(--text); font-size: 16px; padding: 10px 12px; }
+  </style>
+</head>
+<body>
+  <!-- АНИМИРОВАННЫЙ ЭКРАН ЗАГРУЗКИ PULSE CHAT -->
+  <div id="splashScreen">
+    <div class="splash-icon-box">
+      <svg class="splash-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="neonGrad" x1="10" y1="85" x2="90" y2="15" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#0284c7" />
+            <stop offset="50%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#a5f3fc" />
+          </linearGradient>
+        </defs>
+        <path class="bubble-outline"
+          d="M22 36 V26 C22 19.37 27.37 14 34 14 H72 C78.63 14 84 19.37 84 26 V46 M22 60 V68 C22 73.5 25.8 78.2 31 79.6 L28 90 L42 80 H50"
+          stroke="url(#neonGrad)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="84" cy="56" r="3.5" fill="#7dd3fc" />
+        <path class="pulse-wave"
+          d="M10 50 H28 L35 37 L43 61 L52 24 L61 64 L68 50 H77"
+          stroke="url(#neonGrad)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+        <rect x="52" y="62" width="34" height="20" rx="10" fill="url(#neonGrad)" />
+        <circle cx="62" cy="72" r="2.2" fill="#041326" />
+        <circle cx="69" cy="72" r="2.2" fill="#041326" />
+        <circle cx="76" cy="72" r="2.2" fill="#041326" />
+      </svg>
+    </div>
+    <div class="splash-title"><b>Pulse</b> <span>Chat</span></div>
+    <div class="splash-loader"><div class="splash-loader-bar"></div></div>
+  </div>
+
+  <header>
+    <h1><span class="pulse-dot"></span> Pulse Chat</h1>
+    <span id="userBadge" style="font-size:12px; color:var(--hint);">Загрузка...</span>
+  </header>
+
+  <main>
+    <!-- ВКЛАДКА 1: ЧАТЫ И КОНТАКТЫ -->
+    <div id="tab-chats" class="tab-content active">
+      <div class="section-title">
+        <span>📋 Мои контакты</span>
+        <span id="contactsCount">0</span>
+      </div>
+      <div id="contactsList"></div>
+
+      <div class="card" style="margin-top:16px;">
+        <div style="font-weight:600; margin-bottom:4px;">➕ Добавить контакт</div>
+        <div style="font-size:12px; color:var(--hint); margin-bottom:4px;">
+          Указывай разные имена (например: <b>Я Discord</b>, <b>Я TG</b>), чтобы не перезаписывать старый контакт.
+        </div>
+        <input id="cAlias" placeholder="Уникальное имя (например: Алекс или Я DS)" />
+        <select id="cPlat">
+          <option value="ds">Discord</option>
+          <option value="vk">ВКонтакте</option>
+          <option value="max">MAX</option>
+          <option value="tg">Telegram</option>
+        </select>
+        <input id="cTarget" placeholder="ID пользователя (или +7... для MAX)" />
+        <button onclick="addContact()">Сохранить контакт</button>
+      </div>
+    </div>
+
+    <!-- ВКЛАДКА 2: ОБЩИЕ КОМНАТЫ -->
+    <div id="tab-rooms" class="tab-content">
+      <div class="card">
+        <div style="font-weight:600; margin-bottom:6px;">🏠 Текущая комната</div>
+        <pre id="roomInfoBox" style="white-space:pre-wrap; font-size:13px; color:var(--hint);">Загрузка...</pre>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <input id="roomMsgInput" placeholder="Написать всем в комнату..." style="margin:0;" />
+          <button onclick="sendRoomMsg()" style="margin:0; width:auto;">➤</button>
+        </div>
+        <button class="secondary" onclick="roomAction('leave')" style="margin-top:10px;">🚪 Выйти из комнаты</button>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:600;">Создать или войти</div>
+        <input id="roomNameInput" placeholder="Название новой комнаты" />
+        <button onclick="roomAction('create', document.getElementById('roomNameInput').value)">Создать комнату</button>
+        <input id="roomCodeInput" placeholder="Код комнаты (например: SORA-1234)" />
+        <button class="secondary" onclick="roomAction('join', document.getElementById('roomCodeInput').value)">Войти по коду</button>
+      </div>
+    </div>
+
+    <!-- ВКЛАДКА 3: ПРОФИЛЬ -->
+    <div id="tab-profile" class="tab-content">
+      <div class="card">
+        <div style="font-weight:600; margin-bottom:8px;">🆔 Твой единый паспорт Pulse</div>
+        <p style="font-size:13px; color:var(--hint); line-height:1.6;">
+          Платформа: <b id="profPlat" style="color:var(--text);">—</b><br/>
+          ID аккаунта: <b id="profTgId" style="color:var(--text);">—</b><br/>
+          Sora Global UID: <b id="profSoraId" style="color:var(--text);">—</b>
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <!-- МОДАЛЬНОЕ ОКНО ЛИЧНОГО ЧАТА -->
+  <div id="chatModal">
+    <header>
+      <button class="secondary btn-mini" onclick="closeChat()">← Назад</button>
+      <select id="chatSwitcher" onchange="switchChatFromSelect(this.value)" style="width:auto; margin:0; padding:6px 10px; font-weight:600;"></select>
+      <span id="chatPlatBadge" class="badge">DS</span>
+    </header>
+    <div id="chatMessages"></div>
+    <div id="filePreviewBar">
+      <span id="filePreviewName">📎 Файл прикреплён</span>
+      <button class="btn-mini btn-del" onclick="clearPendingFile()">✕</button>
+    </div>
+    <div class="chat-bar">
+      <input type="file" id="filePicker" style="display:none;" onchange="handleFileSelect(this)" />
+      <button class="btn-attach" title="Прикрепить файл или фото" onclick="document.getElementById('filePicker').click()">📎</button>
+      <input type="text" id="chatInput" placeholder="Написать сообщение..." onkeydown="if(event.key==='Enter') sendDirect()" />
+      <button onclick="sendDirect()">➤</button>
+    </div>
+  </div>
+
+  <nav>
+    <button class="active" onclick="switchTab('chats', this)">💬 Чаты</button>
+    <button onclick="switchTab('rooms', this)">🏠 Комнаты</button>
+    <button onclick="switchTab('profile', this)">👤 Профиль</button>
+  </nav>
+
+  <script>
+    // Постоянный бэкенд-туннель Tuna (все запросы идут сюда с заголовком пропуска предупреждения)
+    const API_BASE = "https://merry-glacier-9023.a.tuna.free";
+
+    const splashStart = Date.now();
+    function hideSplash() {
+      const el = document.getElementById("splashScreen");
+      if (!el || el.classList.contains("hide")) return;
+      const elapsed = Date.now() - splashStart;
+      const wait = Math.max(0, 1250 - elapsed);
+      setTimeout(() => {
+        el.classList.add("hide");
+        setTimeout(() => el.remove(), 500);
+      }, wait);
+    }
+
+    const isDiscord = window.location.search.includes("frame_id=") || window.location.hostname.includes("discordsays.com");
+    const isVK = !isDiscord && window.location.search.includes("vk_user_id=");
+    let currentPlatform = isDiscord ? "ds" : (isVK ? "vk" : "tg");
+    let authData = "";
+
+    function loadScript(src) {
+      return new Promise((resolve) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.onload = () => resolve(true);
+        s.onerror = () => resolve(false);
+        document.head.appendChild(s);
+      });
+    }
+
+    function notify(msg) {
+      if (currentPlatform === "max" && window.WebApp?.showAlert) {
+        window.WebApp.showAlert(msg);
+      } else if (currentPlatform === "tg" && window.Telegram?.WebApp?.showAlert) {
+        window.Telegram.WebApp.showAlert(msg);
+      } else {
+        alert(msg);
+      }
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = String(str || "");
+      const q = String.fromCharCode(34);
+      const sq = String.fromCharCode(39);
+      return div.innerHTML.split(q).join("&" + "#34;").split(sq).join("&" + "#39;");
+    }
+
+    let allContacts = [];
+    let activeChat = null;
+    let currentHistory = [];
+    let pollTimer = null;
+    let pendingFile = null;
+
+    async function api(path, method = "GET", body = null) {
+      const opts = {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          "ngrok-skip-browser-warning": "true",
+          "tuna-skip-browser-warning": "true",
+          "X-Platform": currentPlatform,
+          "X-Auth-Data": authData
+        }
+      };
+      if (body) opts.body = JSON.stringify(body);
+      const res = await fetch(API_BASE + path, opts);
+      return await res.json();
+    }
+
+    async function initPlatform() {
+      try {
+        if (isDiscord) {
+          try {
+            const params = new URLSearchParams(window.location.search);
+            const dsClientId = params.get("application_id") || params.get("client_id") || "";
+            if (dsClientId) {
+              const { DiscordSDK } = await import("https://esm.sh/@discord/embedded-app-sdk@1.9.0");
+              const discordSdk = new DiscordSDK(dsClientId);
+              await discordSdk.ready();
+            }
+          } catch (err) {
+            console.warn("Discord SDK init:", err);
+          }
+          authData = window.location.search;
+        } else if (isVK) {
+          await loadScript("https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js");
+          if (window.vkBridge) window.vkBridge.send("VKWebAppInit");
+          authData = window.location.search;
+        } else {
+          await loadScript("https://st.max.ru/js/max-web-app.js");
+          if (window.WebApp?.initData) {
+            currentPlatform = "max";
+            window.WebApp.ready();
+            authData = window.WebApp.initData;
+          } else {
+            await loadScript("https://telegram.org/js/telegram-web-app.js");
+            if (window.Telegram?.WebApp) {
+              const tg = window.Telegram.WebApp;
+              tg.ready();
+              tg.expand();
+              authData = tg.initData || "";
+            }
+          }
+        }
+        await loadState();
+      } finally {
+        hideSplash();
+      }
+    }
+
+    async function loadState() {
+      const data = await api("/api/state");
+      if (!data.user) {
+        document.getElementById("userBadge").textContent = data.detail || "Ошибка входа";
+        return;
+      }
+      document.getElementById("userBadge").textContent = data.user.name;
+      document.getElementById("profPlat").textContent = (data.user.platform || currentPlatform).toUpperCase();
+      document.getElementById("profTgId").textContent = data.user.platform_id || data.user.tg_id;
+      document.getElementById("profSoraId").textContent = "#" + data.user.sora_uid;
+      document.getElementById("roomInfoBox").textContent = data.room_info;
+
+      allContacts = data.contacts || [];
+      document.getElementById("contactsCount").textContent = allContacts.length;
+
+      const list = document.getElementById("contactsList");
+      if (!allContacts.length) {
+        list.innerHTML = `<div class="card" style="color:var(--hint); text-align:center;">Контактов пока нет. Добавь первого друга ниже 👇</div>`;
+        return;
+      }
+      list.innerHTML = allContacts.map((c, idx) => `
+        <div class="card contact-item" onclick="openChatByIndex(${idx})">
+          <div>
+            <div style="font-weight:600; font-size:15px;">${escapeHtml(c.alias)}</div>
+            <div style="font-size:12px; color:var(--hint);">ID: ${escapeHtml(c.target_platform_id)}</div>
+          </div>
+          <div class="contact-actions">
+            <span class="badge badge-${c.target_platform}">${c.target_platform}</span>
+            <button class="btn-mini" onclick="event.stopPropagation(); openChatByIndex(${idx})">Чат →</button>
+            <button class="btn-mini btn-del" onclick="event.stopPropagation(); deleteContact('${escapeHtml(c.alias)}')">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll("nav button").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    async function addContact() {
+      const alias = document.getElementById("cAlias").value.trim();
+      const platform = document.getElementById("cPlat").value;
+      const target_id = document.getElementById("cTarget").value.trim();
+      if (!alias || !target_id) return notify("Заполни имя и ID!");
+      const res = await api("/api/contacts", "POST", { alias, platform, target_id });
+      notify(res.message || res.detail || "Готово");
+      document.getElementById("cAlias").value = "";
+      document.getElementById("cTarget").value = "";
+      loadState();
+    }
+
+    async function deleteContact(alias) {
+      await api("/api/contacts/" + encodeURIComponent(alias), "DELETE");
+      loadState();
+    }
+
+    async function openChatByIndex(idx) {
+      const c = allContacts[idx];
+      if (!c) return;
+      activeChat = { alias: c.alias, platform: c.target_platform, target_id: c.target_platform_id };
+      clearPendingFile();
+
+      const switcher = document.getElementById("chatSwitcher");
+      switcher.innerHTML = allContacts.map((item, i) =>
+        `<option value="${i}" ${i === idx ? "selected" : ""}>${escapeHtml(item.alias)} (${item.target_platform.toUpperCase()})</option>`
+      ).join("");
+
+      const badge = document.getElementById("chatPlatBadge");
+      badge.textContent = c.target_platform;
+      badge.className = "badge badge-" + c.target_platform;
+
+      document.getElementById("chatMessages").innerHTML = `<div style="text-align:center; color:var(--hint); font-size:13px; margin-top:20px;">Загрузка истории...</div>`;
+      document.getElementById("chatModal").style.display = "flex";
+
+      await fetchHistory(true);
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(() => fetchHistory(false), 2500);
+    }
+
+    function switchChatFromSelect(idxStr) {
+      openChatByIndex(parseInt(idxStr, 10));
+    }
+
+    function closeChat() {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+      clearPendingFile();
+      document.getElementById("chatModal").style.display = "none";
+      activeChat = null;
+    }
+
+    async function fetchHistory(forceScroll = false) {
+      if (!activeChat) return;
+      const target = activeChat;
+      const url = `/api/history?platform=${encodeURIComponent(target.platform)}&target_id=${encodeURIComponent(target.target_id)}`;
+      const res = await api(url);
+      if (!activeChat || activeChat.target_id !== target.target_id) return;
+      if (res.ok) {
+        currentHistory = res.messages || [];
+        renderMessages(forceScroll);
+      }
+    }
+
+    function formatTime(ts) {
+      if (!ts) return "";
+      const d = new Date(ts * 1000);
+      return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function renderStatusTick(status) {
+      if (status === "delivered") return `<span class="tick-delivered" title="Доставлено">✓✓</span>`;
+      if (status === "failed") return `<span class="tick-failed" title="Ошибка доставки">✕</span>`;
+      return `<span title="Отправляется">✓</span>`;
+    }
+
+    function isImageFile(url, name) {
+      const target = (name || url || "").toLowerCase();
+      return /\.(png|jpe?g|gif|webp|bmp)$/i.test(target);
+    }
+
+    function renderMessages(forceScroll = false) {
+      if (!activeChat) return;
+      const box = document.getElementById("chatMessages");
+      const wasAtBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+
+      if (!currentHistory.length) {
+        box.innerHTML = `<div style="text-align:center; color:var(--hint); font-size:13px; margin-top:20px;">Напиши первое сообщение для <b>${escapeHtml(activeChat.alias)}</b></div>`;
+        return;
+      }
+
+      box.innerHTML = currentHistory.map(m => {
+        const cls = m.is_mine ? "msg-mine" : "msg-peer";
+        const senderHtml = !m.is_mine
+          ? `<div class="msg-sender">${escapeHtml(m.src_user_name || activeChat.alias)}</div>`
+          : "";
+
+        let fileHtml = "";
+        if (m.file_url) {
+          if (isImageFile(m.file_url, m.file_name)) {
+            fileHtml = `<img class="msg-img" src="${escapeHtml(m.file_url)}" alt="Фото" onclick="window.open('${escapeHtml(m.file_url)}', '_blank')" />`;
+          } else {
+            fileHtml = `<a class="msg-file-link" href="${escapeHtml(m.file_url)}" target="_blank" rel="noopener">📄 ${escapeHtml(m.file_name || "Скачать файл")}</a>`;
+          }
+        }
+
+        const textHtml = m.text ? `<div>${escapeHtml(m.text).replace(/\n/g, "<br>")}</div>` : "";
+        const tickHtml = m.is_mine ? renderStatusTick(m.status) : "";
+
+        return `
+          <div class="msg-bubble ${cls}">
+            ${senderHtml}
+            ${fileHtml}
+            ${textHtml}
+            <div class="msg-meta">
+              <span>${formatTime(m.created_at)}</span>
+              ${tickHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      if (forceScroll || wasAtBottom) {
+        box.scrollTop = box.scrollHeight;
+      }
+    }
+
+    async function handleFileSelect(inputEl) {
+      const file = inputEl.files?.[0];
+      if (!file) return;
+
+      const previewBar = document.getElementById("filePreviewBar");
+      const previewName = document.getElementById("filePreviewName");
+      previewName.textContent = `⏳ Загрузка: ${file.name}...`;
+      previewBar.style.display = "flex";
+
+      try {
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const res = await fetch(API_BASE + "/api/upload", {
+          method: "POST",
+          headers: {
+            "ngrok-skip-browser-warning": "true",
+            "tuna-skip-browser-warning": "true",
+            "X-Platform": currentPlatform,
+            "X-Auth-Data": authData
+          },
+          body: formData
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.detail || "Ошибка загрузки файла");
+        }
+        pendingFile = { file_url: data.file_url, file_name: data.file_name };
+        previewName.textContent = `📎 ${data.file_name}`;
+      } catch (err) {
+        clearPendingFile();
+        notify(err.message || "Не удалось загрузить файл");
+      } finally {
+        inputEl.value = "";
+      }
+    }
+
+    function clearPendingFile() {
+      pendingFile = null;
+      document.getElementById("filePreviewBar").style.display = "none";
+      document.getElementById("filePreviewName").textContent = "";
+    }
+
+    async function sendDirect() {
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!activeChat || (!text && !pendingFile)) return;
+
+      const filePayload = pendingFile ? { ...pendingFile } : { file_url: "", file_name: "" };
+      input.value = "";
+      clearPendingFile();
+
+      currentHistory.push({
+        is_mine: true,
+        text,
+        file_url: filePayload.file_url,
+        file_name: filePayload.file_name,
+        status: "sending",
+        created_at: Math.floor(Date.now() / 1000)
+      });
+      renderMessages(true);
+
+      const res = await api("/api/send", "POST", {
+        platform: activeChat.platform,
+        target_id: activeChat.target_id,
+        text,
+        file_url: filePayload.file_url,
+        file_name: filePayload.file_name
+      });
+
+      if (!res.ok) {
+        notify(res.status || res.detail || "Ошибка отправки");
+      }
+      await fetchHistory(true);
+    }
+
+    async function roomAction(action, value = "") {
+      const res = await api("/api/rooms", "POST", { action, value });
+      notify(res.message || res.detail || "Готово");
+      loadState();
+    }
+
+    async function sendRoomMsg() {
+      const input = document.getElementById("roomMsgInput");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      const res = await api("/api/rooms", "POST", { action: "say", value: text });
+      if (!res.ok) notify(res.message || res.detail || "Ошибка отправки");
+    }
+
+    initPlatform();
+  </script>
+</body>
+</html>
