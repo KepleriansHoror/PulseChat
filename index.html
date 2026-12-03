@@ -235,7 +235,7 @@
 
     const isDiscord = window.location.search.includes("frame_id=") || window.location.hostname.includes("discordsays.com");
     const isVK = !isDiscord && window.location.search.includes("vk_user_id=");
-    const API_BASE = isDiscord ? "" : "https://merry-glacier-9023.a.tuna.free";
+    let API_BASE = "";
 
     let currentPlatform = isDiscord ? "ds" : (isVK ? "vk" : "tg");
     let authData = "";
@@ -274,6 +274,25 @@
     let pollTimer = null;
     let pendingFile = null;
 
+    async function resolveApiBase() {
+      if (isDiscord) {
+        API_BASE = "";
+        return;
+      }
+      try {
+        const res = await fetch("./api_config.json?t=" + Date.now(), { cache: "no-store" });
+        if (res.ok) {
+          const cfg = await res.json();
+          if (cfg.api_base) {
+            API_BASE = cfg.api_base.replace(/\/$/, "");
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn("api_config.json load failed:", e);
+      }
+    }
+
     async function rpc(endpoint, params = {}) {
       try {
         const res = await fetch(API_BASE + "/api/rpc", {
@@ -292,15 +311,16 @@
         try {
           return JSON.parse(text);
         } catch {
-          return { detail: `Ответ не JSON (${res.status}) — заглушка Tuna` };
+          return { detail: `Ответ не JSON (${res.status})` };
         }
       } catch (err) {
-        return { detail: "Ошибка сети / CORS" };
+        return { detail: "Нет связи с сервером (проверь run_all.py)" };
       }
     }
 
     async function initPlatform() {
       try {
+        await resolveApiBase();
         if (isDiscord) {
           try {
             const params = new URLSearchParams(window.location.search);
@@ -531,8 +551,6 @@
         const res = await fetch(API_BASE + "/api/upload", {
           method: "POST",
           headers: {
-            "ngrok-skip-browser-warning": "true",
-            "tuna-skip-browser-warning": "true",
             "X-Platform": currentPlatform,
             "X-Auth-Data": authData
           },
