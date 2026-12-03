@@ -17,7 +17,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     html, body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 
-    /* ЭКРАН ЗАГРУЗКИ (SPLASH SCREEN) */
     #splashScreen {
       position: fixed;
       inset: 0;
@@ -40,78 +39,26 @@
       border-radius: 30px;
       background: linear-gradient(145deg, rgba(14, 48, 92, 0.65), rgba(4, 15, 32, 0.9));
       border: 1.5px solid rgba(56, 189, 248, 0.28);
-      box-shadow:
-        0 0 38px rgba(14, 165, 233, 0.35),
-        inset 0 0 22px rgba(56, 189, 248, 0.16);
+      box-shadow: 0 0 38px rgba(14, 165, 233, 0.35), inset 0 0 22px rgba(56, 189, 248, 0.16);
       display: flex;
       align-items: center;
       justify-content: center;
       animation: iconPop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    .splash-svg {
-      width: 88px;
-      height: 88px;
-      overflow: visible;
-      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.85));
-    }
-    .pulse-wave {
-      stroke-dasharray: 220;
-      stroke-dashoffset: 220;
-      animation: drawPulse 1.15s cubic-bezier(0.4, 0, 0.2, 1) 0.15s forwards;
-    }
-    .bubble-outline {
-      stroke-dasharray: 260;
-      stroke-dashoffset: 260;
-      animation: drawBubble 0.9s ease-out forwards;
-    }
-    .splash-title {
-      margin-top: 22px;
-      font-size: 28px;
-      letter-spacing: -0.4px;
-      color: #ffffff;
-      opacity: 0;
-      transform: translateY(10px);
-      animation: fadeUpText 0.55s ease 0.35s forwards;
-      text-shadow: 0 2px 16px rgba(56, 189, 248, 0.35);
-    }
+    .splash-svg { width: 88px; height: 88px; overflow: visible; filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.85)); }
+    .pulse-wave { stroke-dasharray: 220; stroke-dashoffset: 220; animation: drawPulse 1.15s cubic-bezier(0.4, 0, 0.2, 1) 0.15s forwards; }
+    .bubble-outline { stroke-dasharray: 260; stroke-dashoffset: 260; animation: drawBubble 0.9s ease-out forwards; }
+    .splash-title { margin-top: 22px; font-size: 28px; letter-spacing: -0.4px; color: #ffffff; opacity: 0; transform: translateY(10px); animation: fadeUpText 0.55s ease 0.35s forwards; text-shadow: 0 2px 16px rgba(56, 189, 248, 0.35); }
     .splash-title b { font-weight: 800; }
     .splash-title span { font-weight: 300; color: #e0f2fe; }
-    .splash-loader {
-      margin-top: 18px;
-      width: 110px;
-      height: 3px;
-      border-radius: 3px;
-      background: rgba(56, 189, 248, 0.15);
-      overflow: hidden;
-      opacity: 0;
-      animation: fadeUpText 0.4s ease 0.5s forwards;
-    }
-    .splash-loader-bar {
-      width: 45%;
-      height: 100%;
-      border-radius: 3px;
-      background: linear-gradient(90deg, #0284c7, #38bdf8, #bae6fd);
-      box-shadow: 0 0 10px #38bdf8;
-      animation: loadingSlide 1.1s infinite ease-in-out;
-    }
+    .splash-loader { margin-top: 18px; width: 110px; height: 3px; border-radius: 3px; background: rgba(56, 189, 248, 0.15); overflow: hidden; opacity: 0; animation: fadeUpText 0.4s ease 0.5s forwards; }
+    .splash-loader-bar { width: 45%; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #0284c7, #38bdf8, #bae6fd); box-shadow: 0 0 10px #38bdf8; animation: loadingSlide 1.1s infinite ease-in-out; }
 
-    @keyframes iconPop {
-      0% { opacity: 0; transform: scale(0.82); }
-      100% { opacity: 1; transform: scale(1); }
-    }
-    @keyframes drawBubble {
-      to { stroke-dashoffset: 0; }
-    }
-    @keyframes drawPulse {
-      to { stroke-dashoffset: 0; }
-    }
-    @keyframes fadeUpText {
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes loadingSlide {
-      0% { transform: translateX(-110%); }
-      100% { transform: translateX(250%); }
-    }
+    @keyframes iconPop { 0% { opacity: 0; transform: scale(0.82); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes drawBubble { to { stroke-dashoffset: 0; } }
+    @keyframes drawPulse { to { stroke-dashoffset: 0; } }
+    @keyframes fadeUpText { to { opacity: 1; transform: translateY(0); } }
+    @keyframes loadingSlide { 0% { transform: translateX(-110%); } 100% { transform: translateX(250%); } }
 
     header { flex-shrink: 0; padding: 12px 16px; background: var(--sec-bg); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.06); }
     header h1 { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
@@ -139,69 +86,19 @@
     nav button { flex: 1; background: transparent; color: var(--hint); margin: 0; border-radius: 0; padding: 12px 0; font-size: 13px; }
     nav button.active { color: var(--accent); font-weight: 700; }
 
-    /* ЧАТ И ПУЗЫРИ СООБЩЕНИЙ */
     #chatModal { position: fixed; inset: 0; background: var(--bg); display: none; flex-direction: column; z-index: 20; }
     #chatMessages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
-    .msg-bubble {
-      padding: 9px 12px;
-      border-radius: 14px;
-      max-width: 82%;
-      font-size: 14px;
-      line-height: 1.4;
-      word-break: break-word;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .msg-mine {
-      background: var(--accent);
-      color: var(--accent-text);
-      align-self: flex-end;
-      border-bottom-right-radius: 4px;
-    }
-    .msg-peer {
-      background: var(--sec-bg);
-      color: var(--text);
-      align-self: flex-start;
-      border-bottom-left-radius: 4px;
-      border: 1px solid rgba(255,255,255,0.06);
-    }
+    .msg-bubble { padding: 9px 12px; border-radius: 14px; max-width: 82%; font-size: 14px; line-height: 1.4; word-break: break-word; display: flex; flex-direction: column; gap: 4px; }
+    .msg-mine { background: var(--accent); color: var(--accent-text); align-self: flex-end; border-bottom-right-radius: 4px; }
+    .msg-peer { background: var(--sec-bg); color: var(--text); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid rgba(255,255,255,0.06); }
     .msg-sender { font-size: 11px; font-weight: 700; opacity: 0.75; }
     .msg-img { max-width: 100%; max-height: 220px; border-radius: 10px; margin-top: 2px; object-fit: cover; cursor: pointer; }
-    .msg-file-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 10px;
-      border-radius: 8px;
-      background: rgba(0, 0, 0, 0.2);
-      color: inherit;
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 500;
-    }
-    .msg-meta {
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 4px;
-      font-size: 10px;
-      opacity: 0.75;
-      margin-top: 2px;
-    }
+    .msg-file-link { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.2); color: inherit; text-decoration: none; font-size: 13px; font-weight: 500; }
+    .msg-meta { display: flex; justify-content: flex-end; align-items: center; gap: 4px; font-size: 10px; opacity: 0.75; margin-top: 2px; }
     .tick-delivered { color: #a7f3d0; font-weight: 700; }
     .tick-failed { color: #fca5a5; font-weight: 700; }
 
-    #filePreviewBar {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 12px;
-      background: var(--sec-bg);
-      border-top: 1px solid rgba(255,255,255,0.08);
-      font-size: 13px;
-      color: var(--hint);
-    }
+    #filePreviewBar { display: none; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--sec-bg); border-top: 1px solid rgba(255,255,255,0.08); font-size: 13px; color: var(--hint); }
     .chat-bar { flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 10px; background: var(--sec-bg); padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
     .chat-bar input[type="text"] { margin: 0; flex: 1; }
     .chat-bar button { margin: 0; width: auto; padding: 11px 14px; }
@@ -209,7 +106,6 @@
   </style>
 </head>
 <body>
-  <!-- АНИМИРОВАННЫЙ ЭКРАН ЗАГРУЗКИ PULSE CHAT -->
   <div id="splashScreen">
     <div class="splash-icon-box">
       <svg class="splash-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -243,7 +139,6 @@
   </header>
 
   <main>
-    <!-- ВКЛАДКА 1: ЧАТЫ И КОНТАКТЫ -->
     <div id="tab-chats" class="tab-content active">
       <div class="section-title">
         <span>📋 Мои контакты</span>
@@ -268,7 +163,6 @@
       </div>
     </div>
 
-    <!-- ВКЛАДКА 2: ОБЩИЕ КОМНАТЫ -->
     <div id="tab-rooms" class="tab-content">
       <div class="card">
         <div style="font-weight:600; margin-bottom:6px;">🏠 Текущая комната</div>
@@ -289,7 +183,6 @@
       </div>
     </div>
 
-    <!-- ВКЛАДКА 3: ПРОФИЛЬ -->
     <div id="tab-profile" class="tab-content">
       <div class="card">
         <div style="font-weight:600; margin-bottom:8px;">🆔 Твой единый паспорт Pulse</div>
@@ -302,7 +195,6 @@
     </div>
   </main>
 
-  <!-- МОДАЛЬНОЕ ОКНО ЛИЧНОГО ЧАТА -->
   <div id="chatModal">
     <header>
       <button class="secondary btn-mini" onclick="closeChat()">← Назад</button>
@@ -329,9 +221,6 @@
   </nav>
 
   <script>
-    // Постоянный бэкенд-туннель Tuna (все запросы идут сюда с заголовком пропуска предупреждения)
-    const API_BASE = "https://merry-glacier-9023.a.tuna.free";
-
     const splashStart = Date.now();
     function hideSplash() {
       const el = document.getElementById("splashScreen");
@@ -346,6 +235,8 @@
 
     const isDiscord = window.location.search.includes("frame_id=") || window.location.hostname.includes("discordsays.com");
     const isVK = !isDiscord && window.location.search.includes("vk_user_id=");
+    const API_BASE = isDiscord ? "" : "https://merry-glacier-9023.a.tuna.free";
+
     let currentPlatform = isDiscord ? "ds" : (isVK ? "vk" : "tg");
     let authData = "";
 
@@ -395,8 +286,17 @@
         }
       };
       if (body) opts.body = JSON.stringify(body);
-      const res = await fetch(API_BASE + path, opts);
-      return await res.json();
+      try {
+        const res = await fetch(API_BASE + path, opts);
+        const text = await res.text();
+        try {
+          return JSON.parse(text);
+        } catch {
+          return { detail: `Ответ сервера не JSON (${res.status})` };
+        }
+      } catch (err) {
+        return { detail: "Ошибка сети / CORS (Tuna)" };
+      }
     }
 
     async function initPlatform() {
@@ -435,6 +335,8 @@
           }
         }
         await loadState();
+      } catch (e) {
+        document.getElementById("userBadge").textContent = "Ошибка запуска: " + (e.message || e);
       } finally {
         hideSplash();
       }
