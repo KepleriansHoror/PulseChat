@@ -274,28 +274,28 @@
     let pollTimer = null;
     let pendingFile = null;
 
-    async function api(path, method = "GET", body = null) {
-      const opts = {
-        method,
-        headers: {
-          "Content-Type": "application/json",
-          "ngrok-skip-browser-warning": "true",
-          "tuna-skip-browser-warning": "true",
-          "X-Platform": currentPlatform,
-          "X-Auth-Data": authData
-        }
-      };
-      if (body) opts.body = JSON.stringify(body);
+    async function rpc(endpoint, params = {}) {
       try {
-        const res = await fetch(API_BASE + path, opts);
+        const res = await fetch(API_BASE + "/api/rpc", {
+          method: "POST",
+          headers: {
+            "Content-Type": "text/plain;charset=UTF-8"
+          },
+          body: JSON.stringify({
+            endpoint,
+            platform: currentPlatform,
+            auth_data: authData,
+            ...params
+          })
+        });
         const text = await res.text();
         try {
           return JSON.parse(text);
         } catch {
-          return { detail: `Ответ сервера не JSON (${res.status})` };
+          return { detail: `Ответ не JSON (${res.status}) — заглушка Tuna` };
         }
       } catch (err) {
-        return { detail: "Ошибка сети / CORS (Tuna)" };
+        return { detail: "Ошибка сети / CORS" };
       }
     }
 
@@ -343,7 +343,7 @@
     }
 
     async function loadState() {
-      const data = await api("/api/state");
+      const data = await rpc("state");
       if (!data.user) {
         document.getElementById("userBadge").textContent = data.detail || "Ошибка входа";
         return;
@@ -386,10 +386,10 @@
 
     async function addContact() {
       const alias = document.getElementById("cAlias").value.trim();
-      const platform = document.getElementById("cPlat").value;
+      const target_platform = document.getElementById("cPlat").value;
       const target_id = document.getElementById("cTarget").value.trim();
       if (!alias || !target_id) return notify("Заполни имя и ID!");
-      const res = await api("/api/contacts", "POST", { alias, platform, target_id });
+      const res = await rpc("add_contact", { alias, target_platform, target_id });
       notify(res.message || res.detail || "Готово");
       document.getElementById("cAlias").value = "";
       document.getElementById("cTarget").value = "";
@@ -397,7 +397,7 @@
     }
 
     async function deleteContact(alias) {
-      await api("/api/contacts/" + encodeURIComponent(alias), "DELETE");
+      await rpc("del_contact", { alias });
       loadState();
     }
 
@@ -441,8 +441,10 @@
     async function fetchHistory(forceScroll = false) {
       if (!activeChat) return;
       const target = activeChat;
-      const url = `/api/history?platform=${encodeURIComponent(target.platform)}&target_id=${encodeURIComponent(target.target_id)}`;
-      const res = await api(url);
+      const res = await rpc("history", {
+        target_platform: target.platform,
+        target_id: target.target_id
+      });
       if (!activeChat || activeChat.target_id !== target.target_id) return;
       if (res.ok) {
         currentHistory = res.messages || [];
@@ -575,8 +577,8 @@
       });
       renderMessages(true);
 
-      const res = await api("/api/send", "POST", {
-        platform: activeChat.platform,
+      const res = await rpc("send", {
+        target_platform: activeChat.platform,
         target_id: activeChat.target_id,
         text,
         file_url: filePayload.file_url,
@@ -589,8 +591,8 @@
       await fetchHistory(true);
     }
 
-    async function roomAction(action, value = "") {
-      const res = await api("/api/rooms", "POST", { action, value });
+    async function roomAction(room_action, value = "") {
+      const res = await rpc("rooms", { room_action, value });
       notify(res.message || res.detail || "Готово");
       loadState();
     }
@@ -600,7 +602,7 @@
       const text = input.value.trim();
       if (!text) return;
       input.value = "";
-      const res = await api("/api/rooms", "POST", { action: "say", value: text });
+      const res = await rpc("rooms", { room_action: "say", value: text });
       if (!res.ok) notify(res.message || res.detail || "Ошибка отправки");
     }
 
