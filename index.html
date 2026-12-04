@@ -235,7 +235,9 @@
 
     const isDiscord = window.location.search.includes("frame_id=") || window.location.hostname.includes("discordsays.com");
     const isVK = !isDiscord && window.location.search.includes("vk_user_id=");
-    let API_BASE = "";
+    const FALLBACK_TUNNEL_URL = "https://merry-glacier-9023.a.tuna.free";
+    let API_BASE = isDiscord ? "" : FALLBACK_TUNNEL_URL;
+    let preferredTransport = "auto"; // auto | jsonp | get | post
 
     let currentPlatform = isDiscord ? "ds" : (isVK ? "vk" : "tg");
     let authData = "";
@@ -289,33 +291,92 @@
           }
         }
       } catch (e) {
-        console.warn("api_config.json load failed:", e);
+        console.warn("Using fallback API_BASE:", API_BASE);
       }
     }
 
-    async function rpc(endpoint, params = {}) {
+    // Способ №1: JSONP через <script> (без CORS и OPTIONS)
+    function rpcViaJsonp(payloadStr) {
+      return new Promise((resolve) => {
+        const cbName = "_pulseCb_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+        const script = document.createElement("script");
+        const timer = setTimeout(() => {
+          delete window[cbName];
+          script.remove();
+          resolve(null);
+        }, 6500);
+
+        window[cbName] = (data) => {
+          clearTimeout(timer);
+          delete window[cbName];
+          script.remove();
+          resolve(data);
+        };
+
+        script.onerror = () => {
+          clearTimeout(timer);
+          delete window[cbName];
+          script.remove();
+          resolve(null);
+        };
+
+        script.src = `${API_BASE}/api/jsonp?cb=${cbName}&d=${encodeURIComponent(payloadStr)}`;
+        document.head.appendChild(script);
+      });
+    }
+
+    // Способ №2: Simple GET без кастомных заголовков
+    async function rpcViaGet(payloadStr) {
       try {
-        const res = await fetch(API_BASE + "/api/rpc", {
+        const res = await fetch(`${API_BASE}/api/q?d=${encodeURIComponent(payloadStr)}`);
+        const text = await res.text();
+        return JSON.parse(text);
+      } catch {
+        return null;
+      }
+    }
+
+    // Способ №3: Simple POST text/plain
+    async function rpcViaPost(payloadStr) {
+      try {
+        const res = await fetch(`${API_BASE}/api/rpc`, {
           method: "POST",
-          headers: {
-            "Content-Type": "text/plain;charset=UTF-8"
-          },
-          body: JSON.stringify({
-            endpoint,
-            platform: currentPlatform,
-            auth_data: authData,
-            ...params
-          })
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body: payloadStr
         });
         const text = await res.text();
-        try {
-          return JSON.parse(text);
-        } catch {
-          return { detail: `Ответ не JSON (${res.status})` };
-        }
-      } catch (err) {
-        return { detail: "Нет связи с сервером (проверь run_all.py)" };
+        return JSON.parse(text);
+      } catch {
+        return null;
       }
+    }
+
+    // Универсальный клиент с автоматическим перебором запасных вариантов
+    async function rpc(endpoint, params = {}) {
+      const payloadStr = JSON.stringify({
+        endpoint,
+        platform: currentPlatform,
+        auth_data: authData,
+        ...params
+      });
+
+      const order = preferredTransport === "auto"
+        ? ["jsonp", "get", "post"]
+        : [preferredTransport, ...["jsonp", "get", "post"].filter(m => m !== preferredTransport)];
+
+      for (const method of order) {
+        let data = null;
+        if (method === "jsonp") data = await rpcViaJsonp(payloadStr);
+        else if (method === "get") data = await rpcViaGet(payloadStr);
+        else if (method === "post") data = await rpcViaPost(payloadStr);
+
+        if (data && typeof data === "object") {
+          preferredTransport = method;
+          return data;
+        }
+      }
+
+      return { detail: "Туннель заблокирован (проверь run_all.py / домен)" };
     }
 
     async function initPlatform() {
