@@ -28,21 +28,13 @@
       justify-content: center;
       transition: opacity 0.45s ease, transform 0.45s ease;
     }
-    #splashScreen.hide {
-      opacity: 0;
-      transform: scale(1.04);
-      pointer-events: none;
-    }
+    #splashScreen.hide { opacity: 0; transform: scale(1.04); pointer-events: none; }
     .splash-icon-box {
-      width: 124px;
-      height: 124px;
-      border-radius: 30px;
+      width: 124px; height: 124px; border-radius: 30px;
       background: linear-gradient(145deg, rgba(14, 48, 92, 0.65), rgba(4, 15, 32, 0.9));
       border: 1.5px solid rgba(56, 189, 248, 0.28);
       box-shadow: 0 0 38px rgba(14, 165, 233, 0.35), inset 0 0 22px rgba(56, 189, 248, 0.16);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: flex; align-items: center; justify-content: center;
       animation: iconPop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .splash-svg { width: 88px; height: 88px; overflow: visible; filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.85)); }
@@ -71,12 +63,15 @@
     .contact-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; transition: 0.15s; border: 1px solid rgba(255,255,255,0.05); }
     .contact-item:hover { border-color: var(--accent); }
     .contact-item:active { transform: scale(0.98); }
-    .contact-actions { display: flex; align-items: center; gap: 8px; }
-    .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px; text-transform: uppercase; }
+    .fav-card { border-color: rgba(250, 204, 21, 0.35); background: linear-gradient(145deg, rgba(250, 204, 21, 0.08), var(--sec-bg)); }
+    .contact-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+    .contact-actions { display: flex; align-items: center; gap: 6px; }
+    .badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px; text-transform: uppercase; }
     .badge-ds { background: #5865F2; color: #fff; }
     .badge-vk { background: #0077FF; color: #fff; }
     .badge-tg { background: #26A5E4; color: #fff; }
     .badge-max { background: #8B5CF6; color: #fff; }
+    .badge-fav { background: #eab308; color: #111; }
     .btn-mini { width: auto; margin: 0; padding: 6px 10px; font-size: 12px; border-radius: 8px; }
     .btn-del { background: rgba(239, 68, 68, 0.15); color: #f87171; }
     input, select, button { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: var(--bg); color: var(--text); font-size: 14px; margin-top: 8px; }
@@ -87,6 +82,10 @@
     nav button.active { color: var(--accent); font-weight: 700; }
 
     #chatModal { position: fixed; inset: 0; background: var(--bg); display: none; flex-direction: column; z-index: 20; }
+    .plat-tabs { display: flex; gap: 6px; padding: 8px 12px; background: var(--sec-bg); border-bottom: 1px solid rgba(255,255,255,0.06); overflow-x: auto; flex-shrink: 0; align-items: center; }
+    .plat-tab { width: auto; margin: 0; padding: 5px 11px; font-size: 12px; border-radius: 8px; background: rgba(255,255,255,0.06); color: var(--hint); display: inline-flex; align-items: center; gap: 6px; }
+    .plat-tab.active { background: var(--accent); color: var(--accent-text); }
+    .plat-tab-del { font-size: 11px; opacity: 0.75; padding-left: 4px; }
     #chatMessages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
     .msg-bubble { padding: 9px 12px; border-radius: 14px; max-width: 82%; font-size: 14px; line-height: 1.4; word-break: break-word; display: flex; flex-direction: column; gap: 4px; }
     .msg-mine { background: var(--accent); color: var(--accent-text); align-self: flex-end; border-bottom-right-radius: 4px; }
@@ -94,11 +93,14 @@
     .msg-sender { font-size: 11px; font-weight: 700; opacity: 0.75; }
     .msg-img { max-width: 100%; max-height: 220px; border-radius: 10px; margin-top: 2px; object-fit: cover; cursor: pointer; }
     .msg-file-link { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.2); color: inherit; text-decoration: none; font-size: 13px; font-weight: 500; }
-    .msg-meta { display: flex; justify-content: flex-end; align-items: center; gap: 4px; font-size: 10px; opacity: 0.75; margin-top: 2px; }
+    .msg-meta { display: flex; justify-content: flex-end; align-items: center; gap: 5px; font-size: 10px; opacity: 0.8; margin-top: 2px; }
+    .btn-edit-msg { background: transparent; border: none; color: inherit; padding: 0 3px; margin: 0; width: auto; font-size: 11px; opacity: 0.75; cursor: pointer; }
+    .btn-edit-msg:hover { opacity: 1; }
     .tick-delivered { color: #a7f3d0; font-weight: 700; }
     .tick-failed { color: #fca5a5; font-weight: 700; }
 
-    #filePreviewBar { display: none; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--sec-bg); border-top: 1px solid rgba(255,255,255,0.08); font-size: 13px; color: var(--hint); }
+    #editBannerBar, #filePreviewBar { display: none; align-items: center; justify-content: space-between; padding: 7px 12px; background: var(--sec-bg); border-top: 1px solid rgba(255,255,255,0.08); font-size: 12px; color: var(--hint); }
+    #editBannerBar { color: #93c5fd; }
     .chat-bar { flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 10px; background: var(--sec-bg); padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
     .chat-bar input[type="text"] { margin: 0; flex: 1; }
     .chat-bar button { margin: 0; width: auto; padding: 11px 14px; }
@@ -141,17 +143,17 @@
   <main>
     <div id="tab-chats" class="tab-content active">
       <div class="section-title">
-        <span>📋 Мои контакты</span>
+        <span>📋 Чаты и контакты</span>
         <span id="contactsCount">0</span>
       </div>
       <div id="contactsList"></div>
 
       <div class="card" style="margin-top:16px;">
-        <div style="font-weight:600; margin-bottom:4px;">➕ Добавить контакт</div>
+        <div style="font-weight:600; margin-bottom:4px;">➕ Добавить контакт / привязать платформу</div>
         <div style="font-size:12px; color:var(--hint); margin-bottom:4px;">
-          Указывай разные имена (например: <b>Я Discord</b>, <b>Я TG</b>), чтобы не перезаписывать старый контакт.
+          Укажи то же имя (например, <b>Я</b>), чтобы объединить аккаунты из TG, VK, DS и MAX в одну карточку.
         </div>
-        <input id="cAlias" placeholder="Уникальное имя (например: Алекс или Я DS)" />
+        <input id="cAlias" placeholder="Имя контакта (например: Я или Алекс)" />
         <select id="cPlat">
           <option value="ds">Discord</option>
           <option value="vk">ВКонтакте</option>
@@ -198,10 +200,15 @@
   <div id="chatModal">
     <header>
       <button class="secondary btn-mini" onclick="closeChat()">← Назад</button>
-      <select id="chatSwitcher" onchange="switchChatFromSelect(this.value)" style="width:auto; margin:0; padding:6px 10px; font-weight:600;"></select>
+      <div id="chatHeaderTitle" style="font-weight:700; font-size:15px;">Чат</div>
       <span id="chatPlatBadge" class="badge">DS</span>
     </header>
+    <div id="chatPlatformTabs" class="plat-tabs" style="display:none;"></div>
     <div id="chatMessages"></div>
+    <div id="editBannerBar">
+      <span id="editBannerText">✏️ Редактирование сообщения</span>
+      <button class="btn-mini btn-del" onclick="cancelEdit()">✕</button>
+    </div>
     <div id="filePreviewBar">
       <span id="filePreviewName">📎 Файл прикреплён</span>
       <button class="btn-mini btn-del" onclick="clearPendingFile()">✕</button>
@@ -238,11 +245,12 @@
     const isVK = !isDiscord && (searchStr.includes("vk_user_id=") || searchStr.includes("vk_app_id="));
     const FALLBACK_TUNNEL_URL = "https://merry-glacier-9023.a.tuna.free";
     let API_BASE = isDiscord ? "" : FALLBACK_TUNNEL_URL;
-    let preferredTransport = "auto"; // auto | get | post | jsonp
+    let preferredTransport = "auto";
 
     let currentPlatform = isDiscord ? "ds" : (isVK ? "vk" : "tg");
     let authData = "";
     let discordUid = "";
+    let currentUserSoraUid = "";
 
     function loadScript(src) {
       return new Promise((resolve) => {
@@ -272,11 +280,14 @@
       return div.innerHTML.split(q).join("&" + "#34;").split(sq).join("&" + "#39;");
     }
 
-    let allContacts = [];
-    let activeChat = null;
+    let rawContacts = [];
+    let groupedContacts = []; // [{ alias, isFav, accounts: [{ platform, target_id }] }]
+    let activeGroup = null;
+    let activeAccountIdx = 0;
     let currentHistory = [];
     let pollTimer = null;
     let pendingFile = null;
+    let editingMsgId = null;
 
     async function resolveApiBase() {
       if (isDiscord) {
@@ -297,7 +308,6 @@
       }
     }
 
-    // Способ №1: Simple GET без кастомных заголовков (лучше всего работает в MAX и ВК WebView)
     async function rpcViaGet(payloadStr) {
       try {
         const res = await fetch(`${API_BASE}/api/q?d=${encodeURIComponent(payloadStr)}`);
@@ -308,7 +318,6 @@
       }
     }
 
-    // Способ №2: Simple POST text/plain (без preflight OPTIONS и без лимита длины URL)
     async function rpcViaPost(payloadStr) {
       try {
         const res = await fetch(`${API_BASE}/api/rpc`, {
@@ -323,7 +332,6 @@
       }
     }
 
-    // Способ №3: JSONP через <script> (обход строгих CORS-политик)
     function rpcViaJsonp(payloadStr) {
       return new Promise((resolve) => {
         const cbName = "_pulseCb_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
@@ -353,7 +361,6 @@
       });
     }
 
-    // Универсальный клиент с автоматическим перебором запасных вариантов
     async function rpc(endpoint, params = {}) {
       const payloadStr = JSON.stringify({
         endpoint,
@@ -362,6 +369,12 @@
         ds_uid: discordUid,
         ...params
       });
+
+      // Для больших данных (файлы в base64) сразу используем POST без ограничения длины URL
+      if (endpoint === "upload_b64") {
+        const res = await rpcViaPost(payloadStr);
+        return res || { ok: false, detail: "Не удалось загрузить файл через туннель" };
+      }
 
       const order = preferredTransport === "auto"
         ? ["get", "post", "jsonp"]
@@ -428,39 +441,75 @@
       }
     }
 
+    function buildGroupedContacts(contacts, soraUid) {
+      const groups = [
+        {
+          alias: "⭐ Избранное",
+          isFav: true,
+          subtitle: "Общие заметки и файлы со всех платформ",
+          accounts: [{ platform: "fav", target_id: `fav_${soraUid}` }]
+        }
+      ];
+
+      const map = new Map();
+      for (const c of contacts) {
+        const key = c.alias.trim().toLowerCase();
+        if (!map.has(key)) {
+          const grp = { alias: c.alias, isFav: false, accounts: [] };
+          map.set(key, grp);
+          groups.push(grp);
+        }
+        map.get(key).accounts.push({
+          platform: c.target_platform,
+          target_id: c.target_platform_id
+        });
+      }
+      return groups;
+    }
+
     async function loadState() {
       const data = await rpc("state");
       if (!data.user) {
         document.getElementById("userBadge").textContent = data.detail || "Ошибка входа";
         return;
       }
+      currentUserSoraUid = data.user.sora_uid;
       document.getElementById("userBadge").textContent = data.user.name;
       document.getElementById("profPlat").textContent = (data.user.platform || currentPlatform).toUpperCase();
       document.getElementById("profTgId").textContent = data.user.platform_id || data.user.tg_id;
       document.getElementById("profSoraId").textContent = "#" + data.user.sora_uid;
       document.getElementById("roomInfoBox").textContent = data.room_info;
 
-      allContacts = data.contacts || [];
-      document.getElementById("contactsCount").textContent = allContacts.length;
+      rawContacts = data.contacts || [];
+      groupedContacts = buildGroupedContacts(rawContacts, currentUserSoraUid);
+      document.getElementById("contactsCount").textContent = groupedContacts.length - 1;
 
       const list = document.getElementById("contactsList");
-      if (!allContacts.length) {
-        list.innerHTML = `<div class="card" style="color:var(--hint); text-align:center;">Контактов пока нет. Добавь первого друга ниже 👇</div>`;
-        return;
-      }
-      list.innerHTML = allContacts.map((c, idx) => `
-        <div class="card contact-item" onclick="openChatByIndex(${idx})">
-          <div>
-            <div style="font-weight:600; font-size:15px;">${escapeHtml(c.alias)}</div>
-            <div style="font-size:12px; color:var(--hint);">ID: ${escapeHtml(c.target_platform_id)}</div>
+      list.innerHTML = groupedContacts.map((g, idx) => {
+        const badgesHtml = g.accounts.map(acc =>
+          `<span class="badge badge-${acc.platform}">${acc.platform === "fav" ? "ALL" : acc.platform}</span>`
+        ).join("");
+        const subText = g.isFav
+          ? g.subtitle
+          : g.accounts.map(a => `${a.platform.toUpperCase()}: ${a.target_id}`).join(" • ");
+        const delBtn = g.isFav
+          ? ""
+          : `<button class="btn-mini btn-del" title="Удалить весь контакт" onclick="event.stopPropagation(); deleteContactGroup('${escapeHtml(g.alias)}')">✕</button>`;
+
+        return `
+          <div class="card contact-item ${g.isFav ? "fav-card" : ""}" onclick="openGroupByIndex(${idx})">
+            <div style="min-width:0; flex:1;">
+              <div style="font-weight:700; font-size:15px;">${escapeHtml(g.alias)}</div>
+              <div style="font-size:11px; color:var(--hint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(subText)}</div>
+              <div class="contact-badges">${badgesHtml}</div>
+            </div>
+            <div class="contact-actions">
+              <button class="btn-mini" onclick="event.stopPropagation(); openGroupByIndex(${idx})">Чат →</button>
+              ${delBtn}
+            </div>
           </div>
-          <div class="contact-actions">
-            <span class="badge badge-${c.target_platform}">${c.target_platform}</span>
-            <button class="btn-mini" onclick="event.stopPropagation(); openChatByIndex(${idx})">Чат →</button>
-            <button class="btn-mini btn-del" onclick="event.stopPropagation(); deleteContact('${escapeHtml(c.alias)}')">✕</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function switchTab(name, btn) {
@@ -482,25 +531,66 @@
       loadState();
     }
 
-    async function deleteContact(alias) {
+    async function deleteContactGroup(alias) {
       await rpc("del_contact", { alias });
       loadState();
     }
 
-    async function openChatByIndex(idx) {
-      const c = allContacts[idx];
-      if (!c) return;
-      activeChat = { alias: c.alias, platform: c.target_platform, target_id: c.target_platform_id };
-      clearPendingFile();
+    async function deleteSinglePlatform(alias, platform) {
+      await rpc("del_contact", { alias, target_platform: platform });
+      await loadState();
+      const updated = groupedContacts.find(g => g.alias.toLowerCase() === alias.toLowerCase());
+      if (!updated) {
+        closeChat();
+      } else {
+        activeGroup = updated;
+        activeAccountIdx = 0;
+        renderChatHeaderAndTabs();
+        await fetchHistory(true);
+      }
+    }
 
-      const switcher = document.getElementById("chatSwitcher");
-      switcher.innerHTML = allContacts.map((item, i) =>
-        `<option value="${i}" ${i === idx ? "selected" : ""}>${escapeHtml(item.alias)} (${item.target_platform.toUpperCase()})</option>`
-      ).join("");
+    function renderChatHeaderAndTabs() {
+      if (!activeGroup) return;
+      const acc = activeGroup.accounts[activeAccountIdx] || activeGroup.accounts[0];
+      document.getElementById("chatHeaderTitle").textContent = activeGroup.alias;
 
       const badge = document.getElementById("chatPlatBadge");
-      badge.textContent = c.target_platform;
-      badge.className = "badge badge-" + c.target_platform;
+      badge.textContent = acc.platform === "fav" ? "ALL" : acc.platform;
+      badge.className = "badge badge-" + acc.platform;
+
+      const tabsEl = document.getElementById("chatPlatformTabs");
+      if (activeGroup.isFav || activeGroup.accounts.length <= 1) {
+        tabsEl.style.display = "none";
+        tabsEl.innerHTML = "";
+      } else {
+        tabsEl.style.display = "flex";
+        tabsEl.innerHTML = activeGroup.accounts.map((item, i) => `
+          <button class="plat-tab ${i === activeAccountIdx ? "active" : ""}" onclick="switchActiveAccount(${i})">
+            <span>${item.platform.toUpperCase()} (${escapeHtml(item.target_id)})</span>
+            <span class="plat-tab-del" title="Отвязать платформу" onclick="event.stopPropagation(); deleteSinglePlatform('${escapeHtml(activeGroup.alias)}', '${item.platform}')">✕</span>
+          </button>
+        `).join("");
+      }
+    }
+
+    async function switchActiveAccount(accIdx) {
+      activeAccountIdx = accIdx;
+      cancelEdit();
+      clearPendingFile();
+      renderChatHeaderAndTabs();
+      document.getElementById("chatMessages").innerHTML = `<div style="text-align:center; color:var(--hint); font-size:13px; margin-top:20px;">Загрузка переписки...</div>`;
+      await fetchHistory(true);
+    }
+
+    async function openGroupByIndex(idx) {
+      const grp = groupedContacts[idx];
+      if (!grp) return;
+      activeGroup = grp;
+      activeAccountIdx = 0;
+      cancelEdit();
+      clearPendingFile();
+      renderChatHeaderAndTabs();
 
       document.getElementById("chatMessages").innerHTML = `<div style="text-align:center; color:var(--hint); font-size:13px; margin-top:20px;">Загрузка истории...</div>`;
       document.getElementById("chatModal").style.display = "flex";
@@ -510,28 +600,31 @@
       pollTimer = setInterval(() => fetchHistory(false), 2500);
     }
 
-    function switchChatFromSelect(idxStr) {
-      openChatByIndex(parseInt(idxStr, 10));
-    }
-
     function closeChat() {
       if (pollTimer) {
         clearInterval(pollTimer);
         pollTimer = null;
       }
+      cancelEdit();
       clearPendingFile();
       document.getElementById("chatModal").style.display = "none";
-      activeChat = null;
+      activeGroup = null;
+    }
+
+    function getCurrentTarget() {
+      if (!activeGroup) return null;
+      return activeGroup.accounts[activeAccountIdx] || activeGroup.accounts[0];
     }
 
     async function fetchHistory(forceScroll = false) {
-      if (!activeChat) return;
-      const target = activeChat;
+      const target = getCurrentTarget();
+      if (!target) return;
       const res = await rpc("history", {
         target_platform: target.platform,
         target_id: target.target_id
       });
-      if (!activeChat || activeChat.target_id !== target.target_id) return;
+      const latest = getCurrentTarget();
+      if (!latest || latest.target_id !== target.target_id || latest.platform !== target.platform) return;
       if (res.ok) {
         currentHistory = res.messages || [];
         renderMessages(forceScroll);
@@ -555,20 +648,39 @@
       return /\.(png|jpe?g|gif|webp|bmp)$/i.test(target);
     }
 
+    function startEditMsg(msgId) {
+      const msg = currentHistory.find(m => m.id === msgId);
+      if (!msg) return;
+      editingMsgId = msgId;
+      const input = document.getElementById("chatInput");
+      input.value = msg.text || "";
+      input.focus();
+      document.getElementById("editBannerText").textContent = "✏️ Редактирование: " + (msg.text || "").slice(0, 32);
+      document.getElementById("editBannerBar").style.display = "flex";
+    }
+
+    function cancelEdit() {
+      editingMsgId = null;
+      document.getElementById("editBannerBar").style.display = "none";
+    }
+
     function renderMessages(forceScroll = false) {
-      if (!activeChat) return;
+      if (!activeGroup) return;
       const box = document.getElementById("chatMessages");
       const wasAtBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
 
       if (!currentHistory.length) {
-        box.innerHTML = `<div style="text-align:center; color:var(--hint); font-size:13px; margin-top:20px;">Напиши первое сообщение для <b>${escapeHtml(activeChat.alias)}</b></div>`;
+        box.innerHTML = `<div style="text-align:center; color:var(--hint); font-size:13px; margin-top:20px;">Напиши первое сообщение для <b>${escapeHtml(activeGroup.alias)}</b></div>`;
         return;
       }
 
       box.innerHTML = currentHistory.map(m => {
         const cls = m.is_mine ? "msg-mine" : "msg-peer";
-        const senderHtml = !m.is_mine
-          ? `<div class="msg-sender">${escapeHtml(m.src_user_name || activeChat.alias)}</div>`
+        const senderLabel = activeGroup.isFav
+          ? `${(m.src_platform || "").toUpperCase()} • ${m.src_user_name || ""}`
+          : (m.src_user_name || activeGroup.alias);
+        const senderHtml = (!m.is_mine || activeGroup.isFav)
+          ? `<div class="msg-sender">${escapeHtml(senderLabel)}</div>`
           : "";
 
         let fileHtml = "";
@@ -581,6 +693,10 @@
         }
 
         const textHtml = m.text ? `<div>${escapeHtml(m.text).replace(/\n/g, "<br>")}</div>` : "";
+        const editedMark = m.edited_at ? `<span style="font-style:italic; opacity:0.8;">изм.</span>` : "";
+        const editBtn = (m.is_mine && m.id && m.text)
+          ? `<button class="btn-edit-msg" title="Редактировать" onclick="startEditMsg(${m.id})">✏️</button>`
+          : "";
         const tickHtml = m.is_mine ? renderStatusTick(m.status) : "";
 
         return `
@@ -589,6 +705,8 @@
             ${fileHtml}
             ${textHtml}
             <div class="msg-meta">
+              ${editBtn}
+              ${editedMark}
               <span>${formatTime(m.created_at)}</span>
               ${tickHtml}
             </div>
@@ -601,9 +719,22 @@
       }
     }
 
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("Не удалось прочитать файл"));
+        reader.readAsDataURL(file);
+      });
+    }
+
     async function handleFileSelect(inputEl) {
       const file = inputEl.files?.[0];
       if (!file) return;
+      if (file.size > 12 * 1024 * 1024) {
+        inputEl.value = "";
+        return notify("Максимальный размер файла — 12 МБ");
+      }
 
       const previewBar = document.getElementById("filePreviewBar");
       const previewName = document.getElementById("filePreviewName");
@@ -611,19 +742,12 @@
       previewBar.style.display = "flex";
 
       try {
-        const formData = new FormData();
-        formData.append("file", file);
-
-        const res = await fetch(API_BASE + "/api/upload", {
-          method: "POST",
-          headers: {
-            "X-Platform": currentPlatform,
-            "X-Auth-Data": authData
-          },
-          body: formData
+        const b64 = await readFileAsDataURL(file);
+        const data = await rpc("upload_b64", {
+          file_name: file.name,
+          file_b64: b64
         });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
+        if (!data.ok) {
           throw new Error(data.detail || "Ошибка загрузки файла");
         }
         pendingFile = { file_url: data.file_url, file_name: data.file_name };
@@ -645,7 +769,22 @@
     async function sendDirect() {
       const input = document.getElementById("chatInput");
       const text = input.value.trim();
-      if (!activeChat || (!text && !pendingFile)) return;
+      const target = getCurrentTarget();
+      if (!target) return;
+
+      // Режим редактирования существующего сообщения
+      if (editingMsgId) {
+        if (!text) return notify("Введи новый текст сообщения");
+        const msgIdToEdit = editingMsgId;
+        input.value = "";
+        cancelEdit();
+        const res = await rpc("edit", { msg_id: msgIdToEdit, text });
+        if (!res.ok) notify(res.detail || "Не удалось изменить сообщение");
+        await fetchHistory(false);
+        return;
+      }
+
+      if (!text && !pendingFile) return;
 
       const filePayload = pendingFile ? { ...pendingFile } : { file_url: "", file_name: "" };
       input.value = "";
@@ -653,6 +792,7 @@
 
       currentHistory.push({
         is_mine: true,
+        src_platform: currentPlatform,
         text,
         file_url: filePayload.file_url,
         file_name: filePayload.file_name,
@@ -662,8 +802,8 @@
       renderMessages(true);
 
       const res = await rpc("send", {
-        target_platform: activeChat.platform,
-        target_id: activeChat.target_id,
+        target_platform: target.platform,
+        target_id: target.target_id,
         text,
         file_url: filePayload.file_url,
         file_name: filePayload.file_name
