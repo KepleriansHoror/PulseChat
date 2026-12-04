@@ -233,14 +233,16 @@
       }, wait);
     }
 
-    const isDiscord = window.location.search.includes("frame_id=") || window.location.hostname.includes("discordsays.com");
-    const isVK = !isDiscord && window.location.search.includes("vk_user_id=");
+    const searchStr = window.location.search || "";
+    const isDiscord = searchStr.includes("frame_id=") || window.location.hostname.includes("discordsays.com");
+    const isVK = !isDiscord && (searchStr.includes("vk_user_id=") || searchStr.includes("vk_app_id="));
     const FALLBACK_TUNNEL_URL = "https://merry-glacier-9023.a.tuna.free";
     let API_BASE = isDiscord ? "" : FALLBACK_TUNNEL_URL;
-    let preferredTransport = "auto"; // auto | jsonp | get | post
+    let preferredTransport = "auto"; // auto | get | post | jsonp
 
     let currentPlatform = isDiscord ? "ds" : (isVK ? "vk" : "tg");
     let authData = "";
+    let discordUid = "";
 
     function loadScript(src) {
       return new Promise((resolve) => {
@@ -295,7 +297,33 @@
       }
     }
 
-    // Способ №1: JSONP через <script> (без CORS и OPTIONS)
+    // Способ №1: Simple GET без кастомных заголовков (лучше всего работает в MAX и ВК WebView)
+    async function rpcViaGet(payloadStr) {
+      try {
+        const res = await fetch(`${API_BASE}/api/q?d=${encodeURIComponent(payloadStr)}`);
+        const text = await res.text();
+        return JSON.parse(text);
+      } catch {
+        return null;
+      }
+    }
+
+    // Способ №2: Simple POST text/plain (без preflight OPTIONS и без лимита длины URL)
+    async function rpcViaPost(payloadStr) {
+      try {
+        const res = await fetch(`${API_BASE}/api/rpc`, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body: payloadStr
+        });
+        const text = await res.text();
+        return JSON.parse(text);
+      } catch {
+        return null;
+      }
+    }
+
+    // Способ №3: JSONP через <script> (обход строгих CORS-политик)
     function rpcViaJsonp(payloadStr) {
       return new Promise((resolve) => {
         const cbName = "_pulseCb_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
@@ -325,50 +353,25 @@
       });
     }
 
-    // Способ №2: Simple GET без кастомных заголовков
-    async function rpcViaGet(payloadStr) {
-      try {
-        const res = await fetch(`${API_BASE}/api/q?d=${encodeURIComponent(payloadStr)}`);
-        const text = await res.text();
-        return JSON.parse(text);
-      } catch {
-        return null;
-      }
-    }
-
-    // Способ №3: Simple POST text/plain
-    async function rpcViaPost(payloadStr) {
-      try {
-        const res = await fetch(`${API_BASE}/api/rpc`, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=UTF-8" },
-          body: payloadStr
-        });
-        const text = await res.text();
-        return JSON.parse(text);
-      } catch {
-        return null;
-      }
-    }
-
     // Универсальный клиент с автоматическим перебором запасных вариантов
     async function rpc(endpoint, params = {}) {
       const payloadStr = JSON.stringify({
         endpoint,
         platform: currentPlatform,
         auth_data: authData,
+        ds_uid: discordUid,
         ...params
       });
 
       const order = preferredTransport === "auto"
-        ? ["jsonp", "get", "post"]
-        : [preferredTransport, ...["jsonp", "get", "post"].filter(m => m !== preferredTransport)];
+        ? ["get", "post", "jsonp"]
+        : [preferredTransport, ...["get", "post", "jsonp"].filter(m => m !== preferredTransport)];
 
       for (const method of order) {
         let data = null;
-        if (method === "jsonp") data = await rpcViaJsonp(payloadStr);
-        else if (method === "get") data = await rpcViaGet(payloadStr);
+        if (method === "get") data = await rpcViaGet(payloadStr);
         else if (method === "post") data = await rpcViaPost(payloadStr);
+        else if (method === "jsonp") data = await rpcViaJsonp(payloadStr);
 
         if (data && typeof data === "object") {
           preferredTransport = method;
@@ -376,15 +379,17 @@
         }
       }
 
-      return { detail: "Туннель заблокирован (проверь run_all.py / домен)" };
+      const hostHint = isDiscord ? "Discord Proxy (URL Mappings)" : (API_BASE || "туннель");
+      return { detail: `Нет ответа от ${hostHint} [${currentPlatform.toUpperCase()}]` };
     }
 
     async function initPlatform() {
       try {
         await resolveApiBase();
         if (isDiscord) {
+          const params = new URLSearchParams(searchStr);
+          discordUid = params.get("user_id") || params.get("uid") || "";
           try {
-            const params = new URLSearchParams(window.location.search);
             const dsClientId = params.get("application_id") || params.get("client_id") || "";
             if (dsClientId) {
               const { DiscordSDK } = await import("https://esm.sh/@discord/embedded-app-sdk@1.9.0");
@@ -394,11 +399,11 @@
           } catch (err) {
             console.warn("Discord SDK init:", err);
           }
-          authData = window.location.search;
+          authData = searchStr;
         } else if (isVK) {
           await loadScript("https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js");
           if (window.vkBridge) window.vkBridge.send("VKWebAppInit");
-          authData = window.location.search;
+          authData = searchStr;
         } else {
           await loadScript("https://st.max.ru/js/max-web-app.js");
           if (window.WebApp?.initData) {
